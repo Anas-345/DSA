@@ -2,38 +2,44 @@ package main
 
 import (
 	"fmt"
-	"slices"
-	"strings"
 )
 
 func checkInclusion(s1 string, s2 string) bool {
-	for i := 0; i < len(s1); i++ {
-		for j := 0; j < len(s2); j++ {
-			if s1[i] == s2[j] {
-				if j+len(s1) <= len(s2) {
-					isFound := true
-					subStr := []byte(s2[j:(j + len(s1))])
-					for k := 0; k < len(s1); k++ {
-						idx := strings.Index(string(subStr), string(s1[k]))
-						if idx == -1 {
-							isFound = false
-							break
-						}
-						subStr = slices.Delete(subStr, idx, idx+1)
-					}
-					if isFound {
-						return true
-					}
-				}
-			}
+	freq := [26]int{0}
+	windowSize := len(s1)
+	for _, v := range s1 {
+		freq[v-'a']++
+	}
+
+	for i := 0; i < len(s2); i++ {
+		windowIdx, idx := 0, i
+		windowFreq := [26]int{0}
+		for windowIdx < windowSize && idx < len(s2) {
+			windowFreq[s2[idx]-'a']++
+			windowIdx++
+			idx++
+		}
+
+		if isFreqSame(freq, windowFreq) {
+			return true
 		}
 	}
+
 	return false
 }
 
+func isFreqSame(freq [26]int, windowFreq [26]int) bool {
+	for i := 0; i < 26; i++ {
+		if freq[i] != windowFreq[i] {
+			return false
+		}
+	}
+	return true
+}
+
 func main() {
-	s1 := "hello"
-	s2 := "ooolleoooleh"
+	s1 := "ab"
+	s2 := "eidbaooo"
 
 	fmt.Println(checkInclusion(s1, s2))
 }
